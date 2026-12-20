@@ -1,0 +1,23 @@
+services:
+  - type: web
+    name: synthos-api
+    runtime: node
+    plan: free
+    region: virginia
+    branch: dev
+    buildCommand: npm ci --include=dev -w Backend && cd Backend && npx prisma generate
+    startCommand: cd Backend && npx prisma migrate deploy && NODE_ENV=production node src/index.js
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: JWT_SECRET
+        generateValue: true
+      - key: JWT_EXPIRES_IN
+        value: 7d
+      - key: DATABASE_URL
+        sync: false
+      - key: FRONTEND_URL
+        sync: false
+      - key: IMAGEKIT_PRIVATE_KEY
+        sync: false
