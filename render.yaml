@@ -5,7 +5,12 @@ services:
     plan: free
     region: virginia
     branch: dev
-    buildCommand: npm ci --include=dev -w Backend && cd Backend && npx prisma generate
+    buildCommand: >-
+      npm ci --include=dev -w Backend &&
+      npm install --no-save -w Backend eas-cli &&
+      (cd Backend && npx prisma generate) &&
+      mkdir -p .eas-project &&
+      node -e "const fs=require('fs');const e=require('./mobile/app.json').expo;fs.writeFileSync('.eas-project/app.json',JSON.stringify({expo:{name:e.name,slug:e.slug,owner:e.owner,extra:{eas:{projectId:e.extra.eas.projectId}}}}));fs.writeFileSync('.eas-project/package.json',JSON.stringify({name:'synthos-eas',private:true}))"
     startCommand: cd Backend && npx prisma migrate deploy && NODE_ENV=production node src/index.js
     healthCheckPath: /api/health
     envVars:
@@ -15,9 +20,13 @@ services:
         generateValue: true
       - key: JWT_EXPIRES_IN
         value: 7d
+      - key: SYNTHOS_EAS_PROJECT_DIR
+        value: ../.eas-project
       - key: DATABASE_URL
         sync: false
       - key: FRONTEND_URL
         sync: false
       - key: IMAGEKIT_PRIVATE_KEY
+        sync: false
+      - key: SYNTHOS_DOWNLOAD_TOKEN
         sync: false
